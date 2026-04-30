@@ -94,14 +94,48 @@ sudo pmset repeat wakeorpoweron MTWRF 05:55:00
 
 (Mac must be plugged in for `wakeorpoweron` to fire reliably.)
 
-### Linux (cron)
+### Linux server (cron)
+
+`scripts/install-cron.sh` interprets `HOUR`/`MINUTE` in the **server's local time**. Many shared/academic servers run in UTC — if you want a fixed *Pacific* (or any other) wall-clock arrival regardless of the server clock, use `CRON_TZ` instead:
 
 ```bash
-bash scripts/install-cron.sh                   # 06:00 daily
-HOUR=9 MINUTE=30 bash scripts/install-cron.sh  # custom
+crontab -e
+# Add at the top:
+#   CRON_TZ=America/Los_Angeles
+#   0 6 * * * cd /path/to/repo && /path/to/repo/scripts/run.sh >> /path/to/repo/archive/cron.log 2>&1
+```
+
+`CRON_TZ` (supported by Vixie cron / `cronie` on Ubuntu, RHEL, etc.) makes the schedule DST-aware: 06:00 Pacific stays 06:00 Pacific year-round.
+
+Quick install for a server-local time entry:
+
+```bash
+bash scripts/install-cron.sh                    # 06:00 server-local
+HOUR=14 MINUTE=0 bash scripts/install-cron.sh   # 14:00 server-local (= 06:00 PT if server is UTC, summer)
 ```
 
 Logs go to `archive/cron.log`. Inspect with `crontab -l`.
+
+#### Server prerequisites
+
+- **Cron daemon must be running.** On Ubuntu: `systemctl is-active cron` should return `active`. On RHEL: `systemctl is-active crond`. Some research clusters disable user crontabs on login nodes — check with your sysadmin.
+- **Python 3.11+ via `uv`** (recommended on servers without sudo for build deps):
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+  uv python install 3.11
+  uv venv --python 3.11 && uv pip install -e .
+  ```
+- **Claude Code on the server.** `~/.claude/` from your laptop holds session metadata but **not** the OAuth token (that lives in your OS keychain). Cross-OS copying does not transfer auth — you have to run `claude login` directly on the server (browser flow over SSH).
+
+#### Updating the server when you push changes
+
+```bash
+ssh you@server
+cd /path/to/repo && git pull && .venv/bin/pip install -e . --quiet
+```
+
+If you push template-only or prompt-only changes, no reinstall needed — just `git pull`.
 
 ## Customization
 
@@ -117,6 +151,12 @@ The visual style lives in `templates/email.html.j2`. To experiment with layouts,
 - arXiv announces once per UTC day around 20:00 UTC, Sunday–Thursday. Friday/Saturday UTC announcements are empty; the pipeline detects this and sends a one-line "no listings today" note.
 - LaTeX in arXiv abstracts (`$\rm P_b$`, `\beta`, `\v{s}`) is normalized to plain Unicode (β, š, etc.) before Claude sees it and again before render.
 - All figure references in the email use `cid:` so images render inline in Gmail and Apple Mail without external hotlinks.
+- The pipeline's output is non-deterministic between runs of the same input — Claude is sampled at the model's default temperature, so the headliner pick, prose, captions, and figure ordering all drift between runs. The cache (no `--refresh`) freezes a result once generated, so the daily scheduled run produces a single fixed reading. Re-running with `--refresh` will produce a new edition for the same day.
+- `pdfs/` is deleted after each successful run (`--keep-pdfs` to keep). Figures not referenced by the rendered email are pruned. A typical day's archive is ~10 MB after pruning.
+
+## Sender vs. recipient
+
+Use a **dedicated** Gmail account as the SMTP sender (`GMAIL_USER`), not your primary address. Compromise of an app password is a much smaller blast radius if the account it unlocks does only one thing. The recipient (`EMAIL_TO`) can be any address — your real inbox, an alias, or a forwarding rule.
 
 ## License
 
