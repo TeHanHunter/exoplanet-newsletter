@@ -1,0 +1,19 @@
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+archive/
+.DS_Store
+*.egg-info/
+build/
+dist/
+.idea/
+.vscode/
+.pytest_cache/
+*.log
+
+# launchd / systemd installed copies live elsewhere; ignore any local rendered ones
+scripts/*.local.plist

@@ -1,0 +1,284 @@
+{# V1 — BROADSHEET — Classic newspaper feel, mail-client hardened #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<title>Exoplanet Daily — {{ date }}</title>
+<style>
+  /* Reset that iOS Mail and Gmail respect */
+  body, table, td, div, p, figure, dl, dt, dd { margin: 0; padding: 0; }
+  body { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+         max-width: 680px; margin: 0 auto; padding: 32px 28px 48px;
+         color: #161413; background: #fbf6ec;
+         line-height: 1.55; font-size: 16px;
+         -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  a { color: #8a1f1f; text-decoration: none; border-bottom: 1px solid #d8b8b8; }
+
+  /* Emphasis: italic, not bold. Subtle ink-red color so it feels earned. */
+  strong, b { font-weight: 400; font-style: italic; color: #5a1414; }
+  em, i { font-style: italic; color: #5a1414; }
+
+  /* Masthead */
+  .mh-row { width: 100%; margin-bottom: 8px; }
+  .mh-row td { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+               font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+               text-transform: uppercase; color: #1a1a1a; padding: 0; }
+  .mh-row .right { text-align: right; }
+  .rule-thick { border-bottom: 3px solid #1a1a1a; height: 0; line-height: 0; }
+  .rule-thin { border-bottom: 1px solid #1a1a1a; height: 0; line-height: 0; }
+  .rule-gap { height: 3px; line-height: 0; font-size: 0; }
+  .nameplate { text-align: center; padding: 10px 0 6px;
+               font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+               font-size: 44px; font-weight: 900; letter-spacing: -0.02em;
+               text-transform: uppercase; line-height: 1; color: #1a1a1a; }
+  .tagline { text-align: center; font-style: italic; color: #5a5346;
+             font-size: 13px; padding-bottom: 10px; }
+  .kicker { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.18em;
+            text-transform: uppercase; color: #8a1f1f; }
+  h1.headline { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                font-size: 36px; line-height: 1.06; font-weight: 800;
+                letter-spacing: -0.018em; margin: 8px 0 14px; color: #1a1a1a; }
+  .hook { font-style: italic; font-size: 20px; line-height: 1.4;
+          color: #3a342a; margin: 0 0 16px; }
+  .byline { font-size: 13px; color: #5a5346; margin-bottom: 22px;
+            padding-bottom: 14px; border-bottom: 1px solid #d8cfba; }
+
+  /* Pull-quote takeaway — the soul of the newsletter. */
+  .pullquote { text-align: center; padding: 22px 8px 8px;
+               margin: 4px 0 28px; position: relative; }
+  .pullquote-mark { font-family: Georgia, serif; font-size: 80px;
+                    line-height: 0.6; color: #8a1f1f; height: 28px;
+                    margin-bottom: 4px; font-weight: 400; }
+  .pullquote-body { font-family: Georgia, "Iowan Old Style", serif;
+                    font-style: italic; font-size: 22px; line-height: 1.4;
+                    color: #1a1a1a; max-width: 560px; margin: 0 auto;
+                    letter-spacing: -0.005em; }
+  .pullquote-attr { margin-top: 16px;
+                    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+                    text-transform: uppercase; color: #8a1f1f; }
+  .pullquote-attr-line { display: inline-block; width: 30px; height: 1px;
+                         background: #8a1f1f; vertical-align: middle;
+                         margin: 0 10px 3px; }
+
+  /* Figures — we use <div role="figure"> not <figure> because iOS Mail
+     forces a 40px margin on <figure> via user agent stylesheet. */
+  .fig { margin: 8px 0 24px; padding: 0; width: 100%; }
+  .fig img { display: block; width: 100%; max-width: 100%; height: auto;
+             border: 1px solid #d8d2c3; margin: 0; padding: 0; }
+  .figcap { font-size: 13px; color: #4a4438; margin: 8px 0 0;
+            line-height: 1.5; border-left: 2px solid #8a1f1f;
+            padding: 2px 0 2px 12px; }
+
+  /* Newspaper-style section heads — big serif w/ small-caps eyebrow + double rule. */
+  .section { margin: 36px 0 14px; }
+  .section-rule-top { border-top: 1px solid #1a1a1a; height: 0; line-height: 0; }
+  .section-rule-gap { height: 2px; line-height: 0; font-size: 0; }
+  .section-rule-bot { border-bottom: 1px solid #1a1a1a; height: 0; line-height: 0; }
+  .section-eyebrow { text-align: center; padding: 6px 0 2px;
+                     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                     font-size: 10px; font-weight: 700; letter-spacing: 0.24em;
+                     text-transform: uppercase; color: #8a1f1f; }
+  .section-title { text-align: center;
+                   font-family: Georgia, "Iowan Old Style", serif;
+                   font-size: 26px; font-weight: 700; letter-spacing: -0.01em;
+                   color: #1a1a1a; padding: 0 0 8px; line-height: 1.1; }
+
+  p { margin: 0 0 14px; font-size: 16px; line-height: 1.65; color: #1f1c18; }
+
+  /* Manual drop cap — a real <span> so iOS Mail renders it. */
+  .dropcap-letter { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                    float: left; font-size: 58px; line-height: 0.86;
+                    font-weight: 800; padding: 6px 10px 0 0;
+                    color: #8a1f1f; }
+
+  /* Glossary — moved up after takeaway, styled like a newspaper sidebar inset. */
+  .glossary { background: #f1ead8; border: 1px solid #d8cfba;
+              padding: 16px 18px; margin: 28px 0; font-size: 14px; }
+  .glossary-head { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                   font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
+                   text-transform: uppercase; color: #8a1f1f;
+                   border-bottom: 1px solid #c8bda3; padding-bottom: 6px;
+                   margin-bottom: 10px; }
+  .glossary dt { font-weight: 700; margin-top: 10px; color: #1a1a1a; }
+  .glossary dt:first-of-type { margin-top: 0; }
+  .glossary dd { margin: 2px 0 0; color: #3a342a; line-height: 1.5; }
+
+  /* Also Today */
+  .also-banner { text-align: center; padding: 14px 0 6px;
+                 font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                 font-size: 24px; font-weight: 800; letter-spacing: 0.06em;
+                 text-transform: uppercase; color: #1a1a1a; }
+  .brief { padding: 18px 0; border-top: 1px solid #d8cfba; }
+  .brief:first-of-type { border-top: none; padding-top: 6px; }
+  .brief-table { width: 100%; border-collapse: collapse; }
+  .brief-thumb { width: 160px; vertical-align: top; padding: 0 16px 0 0; }
+  .brief-thumb img { display: block; width: 100%; height: auto;
+                     border: 1px solid #d8d2c3; }
+  .brief-body { vertical-align: top; padding: 0; }
+  .brief-body h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                   font-size: 17px; line-height: 1.22; font-weight: 700;
+                   margin: 0 0 4px; color: #1a1a1a; letter-spacing: -0.005em; }
+  .brief-body .brief-meta { font-size: 12px; color: #5a5346; margin-bottom: 6px; }
+  .brief-body p { font-size: 14px; line-height: 1.55; color: #2a2620; margin: 0; }
+
+  .footer { margin-top: 44px; padding-top: 14px;
+            border-top: 1px solid #1a1a1a; font-size: 11px;
+            color: #6a6256; text-align: center; letter-spacing: 0.04em;
+            text-transform: uppercase; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+  /* Mobile: stack brief thumb above body. iOS Mail and Gmail iOS support
+     these queries. No flexbox. */
+  @media only screen and (max-width: 480px) {
+    body { padding: 22px 18px 36px; font-size: 15.5px; }
+    .nameplate { font-size: 34px; }
+    h1.headline { font-size: 28px; }
+    .hook { font-size: 17px; }
+    .pullquote-body { font-size: 19px; }
+    .pullquote-mark { font-size: 64px; }
+    .section-title { font-size: 22px; }
+    .also-banner { font-size: 20px; letter-spacing: 0.04em; }
+    .dropcap-letter { font-size: 50px; padding: 4px 8px 0 0; }
+    /* Force the brief table to stack: thumb on top, body below, both full width. */
+    .brief-table, .brief-table tbody, .brief-table tr,
+    .brief-table .brief-thumb, .brief-table .brief-body {
+      display: block !important; width: 100% !important; }
+    .brief-thumb { padding: 0 0 10px 0 !important; max-width: 100% !important; }
+    .brief-thumb img { max-width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+
+{# Helper macro: figure block — uses <div role="figure"> instead of <figure>
+   because iOS Mail's UA stylesheet forces a 40px margin on <figure>. #}
+{% macro fig_block(fig) %}
+{% if fig %}
+<div class="fig" role="figure">
+  <img src="cid:{{ fig.cid }}" alt="">
+  {% if fig.caption or fig.label %}<div class="figcap">{% if fig.label %}<strong style="font-style:normal;color:#8a1f1f;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;">{{ fig.label }}</strong>{% if fig.caption %} &mdash; {% endif %}{% endif %}{{ fig.caption }}</div>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# Helper macro: section heading — newspaper style, double rule + eyebrow + serif title #}
+{% macro section_head(eyebrow, title) %}
+<div class="section">
+  <div class="section-rule-top"></div>
+  <div class="section-rule-gap"></div>
+  <div class="section-rule-bot"></div>
+  <div class="section-eyebrow">{{ eyebrow }}</div>
+  <div class="section-title">{{ title }}</div>
+  <div class="section-rule-bot"></div>
+</div>
+{% endmacro %}
+
+<table class="mh-row" cellpadding="0" cellspacing="0">
+  <tr>
+    <td>Vol. 1 · No. 247</td>
+    <td class="right">{{ date }}</td>
+  </tr>
+</table>
+<div class="rule-thick"></div>
+<div class="nameplate">Exoplanet Daily</div>
+<div class="tagline">The morning brief from arXiv astro-ph.EP · {{ paper_count }} new papers considered</div>
+<div class="rule-thin"></div>
+<div class="rule-gap"></div>
+<div class="rule-thin"></div>
+
+<div class="kicker" style="margin-top: 26px;">Today's Headliner · {{ read_minutes }} min read</div>
+<h1 class="headline">{{ headliner.paper.title }}</h1>
+<div class="hook">{{ selection.headliner_hook }}</div>
+<div class="byline">
+  By {{ headliner.authors_short }}{% if headliner.affiliation %} <span style="color:#8a6d3a;">({{ headliner.affiliation }})</span>{% endif %} ·
+  <a href="{{ headliner.paper.abs_url }}">arXiv:{{ headliner.paper.arxiv_id }}</a>
+</div>
+
+{# Pull-quote takeaway — the editorial soul. Centered italic with a quote mark
+   and a small "THE ONE CONCRETE THING" attribution rule beneath. #}
+<div class="pullquote">
+  <div class="pullquote-mark">&ldquo;</div>
+  <div class="pullquote-body">{{ headliner.explainer.one_concrete_thing|emphasize }}</div>
+  <div class="pullquote-attr">
+    <span class="pullquote-attr-line"></span>The one concrete thing<span class="pullquote-attr-line"></span>
+  </div>
+</div>
+
+{# Lead figure #}
+{{ fig_block(headliner.figures[0] if headliner.figures and headliner.figures|length >= 1 else None) }}
+
+{{ section_head("§ I", "Background") }}
+{% for para in headliner.explainer.background.split("\n\n") %}
+  {% if loop.first %}
+    {%- set body = para|emphasize -%}
+    <p><span class="dropcap-letter">{{ para[0] }}</span>{{ body[(body.find(para[0]) + 1):] if body.startswith(para[0]) else body[1:] }}</p>
+  {% else %}
+    <p>{{ para|emphasize }}</p>
+  {% endif %}
+{% endfor %}
+
+{{ section_head("§ II", "What they did") }}
+{% for para in headliner.explainer.what_they_did.split("\n\n") %}<p>{{ para|emphasize }}</p>{% endfor %}
+
+{{ fig_block(headliner.figures[1] if headliner.figures and headliner.figures|length >= 2 else None) }}
+
+{{ section_head("§ III", "What they found") }}
+{% for para in headliner.explainer.what_they_found.split("\n\n") %}<p>{{ para|emphasize }}</p>{% endfor %}
+
+{{ fig_block(headliner.figures[2] if headliner.figures and headliner.figures|length >= 3 else None) }}
+
+{{ section_head("§ IV", "Why it matters") }}
+{% for para in headliner.explainer.why_it_matters.split("\n\n") %}<p>{{ para|emphasize }}</p>{% endfor %}
+
+{{ fig_block(headliner.figures[3] if headliner.figures and headliner.figures|length >= 4 else None) }}
+
+{% if headliner.explainer.glossary %}
+<div class="glossary">
+  <div class="glossary-head">Glossary · key terms used above</div>
+  <dl>
+  {% for entry in headliner.explainer.glossary %}
+    <dt>{{ entry.term }}</dt><dd>{{ entry.definition }}</dd>
+  {% endfor %}
+  </dl>
+</div>
+{% endif %}
+
+{% if briefs %}
+<div style="margin-top: 36px;">
+  <div class="rule-thin"></div><div class="rule-gap"></div><div class="rule-thin"></div>
+</div>
+<div class="also-banner">Also Today</div>
+<div class="rule-thin"></div>
+
+<div style="margin-top: 14px;">
+{% for b in briefs %}
+<div class="brief">
+  <table class="brief-table" cellpadding="0" cellspacing="0">
+    <tr>
+      {% if b.figure %}
+      <td class="brief-thumb"><img src="cid:{{ b.figure.cid }}" alt=""></td>
+      {% endif %}
+      <td class="brief-body">
+        <h3>{{ b.paper.title }}</h3>
+        <div class="brief-meta">
+          {{ b.authors_short }}{% if b.affiliation %} <span style="color:#8a6d3a;">({{ b.affiliation }})</span>{% endif %} ·
+          <a href="{{ b.paper.abs_url }}">arXiv:{{ b.paper.arxiv_id }}</a>
+        </div>
+        <p>{{ b.paragraph|emphasize }}</p>
+      </td>
+    </tr>
+  </table>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<div class="footer">
+  Generated {{ generated_at }} · Source: arXiv astro-ph.EP · Selected and explained by Claude
+</div>
+
+</body>
+</html>

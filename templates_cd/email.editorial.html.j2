@@ -1,0 +1,177 @@
+{# V2 — EDITORIAL MAGAZINE — modern, clean, navy accent #}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exoplanet Daily — {{ date }}</title>
+<style>
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+         max-width: 680px; margin: 0 auto; padding: 44px 36px 56px;
+         color: #1a1f2c; background: #ffffff; line-height: 1.6; font-size: 16px; }
+  a { color: #1f3a68; text-decoration: none; border-bottom: 1px solid #cdd6e3; }
+  .mh-table { width: 100%; padding-bottom: 18px; border-bottom: 2px solid #1f3a68; }
+  .mh-name { font-family: Georgia, "Iowan Old Style", serif;
+             font-size: 26px; font-weight: 700; letter-spacing: -0.015em;
+             color: #0f172a; line-height: 1; }
+  .mh-sub { font-size: 11px; color: #6b7280; margin-top: 6px; letter-spacing: 0.04em; }
+  .mh-date { font-family: Georgia, serif; font-size: 17px; color: #0f172a; }
+  .mh-count { font-size: 11px; color: #6b7280; margin-top: 4px; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.2em;
+             text-transform: uppercase; color: #1f3a68; }
+  figure { margin: 32px 0 24px; }
+  figure img { display: block; max-width: 100%; height: auto; }
+  figcaption { font-size: 13px; color: #6b7280; margin-top: 10px;
+               line-height: 1.55; font-family: Georgia, serif; font-style: italic; }
+  h1.headline { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+                font-size: 38px; line-height: 1.12; font-weight: 700;
+                letter-spacing: -0.018em; margin: 0 0 16px; color: #0f172a; }
+  .hook { font-family: Georgia, serif; font-size: 19px; line-height: 1.5;
+          color: #3b4252; margin: 0 0 18px; }
+  .authors { font-size: 13px; color: #6b7280; margin-bottom: 28px;
+             padding-bottom: 18px; border-bottom: 1px solid #e5e9f0; }
+  .takeaway { background: #f5f7fb; border-left: 4px solid #1f3a68;
+              padding: 18px 22px; margin: 0 0 30px; }
+  .takeaway-body { font-family: Georgia, serif; font-size: 18px;
+                   line-height: 1.5; color: #0f172a; margin-top: 8px; }
+  h3.section { font-size: 12px; font-weight: 700; letter-spacing: 0.2em;
+               text-transform: uppercase; color: #1f3a68;
+               margin: 28px 0 10px; }
+  p { margin: 0 0 14px; font-family: Georgia, serif; font-size: 16.5px;
+      line-height: 1.65; color: #1a1f2c; }
+  .glossary { background: #f5f7fb; padding: 20px 24px;
+              margin: 32px 0 0; border-radius: 4px; font-size: 14px; }
+  .glossary dt { font-weight: 700; margin-top: 12px; color: #0f172a; }
+  .glossary dt:first-of-type { margin-top: 0; }
+  .glossary dd { margin: 2px 0 0; color: #3b4252; line-height: 1.55; }
+  .also-head { margin-top: 48px; margin-bottom: 18px;
+               padding-bottom: 12px; border-bottom: 2px solid #1f3a68; }
+  .also-title { font-family: Georgia, serif; font-size: 26px; font-weight: 700;
+                color: #0f172a; margin-top: 4px; letter-spacing: -0.01em; }
+  .brief { padding: 20px 0; border-bottom: 1px solid #e5e9f0; }
+  .brief:last-child { border-bottom: none; }
+  .brief-table { width: 100%; }
+  .brief-thumb { width: 140px; vertical-align: top; padding-right: 16px; }
+  .brief-thumb img { display: block; max-width: 100%; height: auto; }
+  .brief-thumb .empty { background: #f5f7fb; min-height: 100px;
+                        display: block; color: #6b7280; font-size: 11px;
+                        letter-spacing: 0.1em; text-transform: uppercase;
+                        text-align: center; padding-top: 40px; }
+  .brief-body h3 { font-family: Georgia, serif; font-size: 18px;
+                   line-height: 1.25; font-weight: 700; margin: 0 0 4px;
+                   color: #0f172a; letter-spacing: -0.005em; }
+  .brief-body .meta { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+  .brief-body p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #2a3142; }
+  .footer { margin-top: 44px; padding-top: 18px;
+            border-top: 1px solid #e5e9f0; font-size: 12px;
+            color: #6b7280; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<table class="mh-table" cellpadding="0" cellspacing="0">
+  <tr>
+    <td>
+      <div class="mh-name">Exoplanet Daily</div>
+      <div class="mh-sub">astro-ph.EP · curated, explained</div>
+    </td>
+    <td style="text-align: right;">
+      <div class="mh-date">{{ date }}</div>
+      <div class="mh-count">{{ paper_count }} papers considered</div>
+    </td>
+  </tr>
+</table>
+
+{% if headliner.figures %}
+<figure>
+  <img src="cid:{{ headliner.figures[0].cid }}" alt="Figure 1">
+  {% if headliner.figures[0].caption %}
+  <figcaption>{{ headliner.figures[0].caption }}</figcaption>
+  {% endif %}
+</figure>
+{% endif %}
+
+<table cellpadding="0" cellspacing="0" style="width:100%; margin-bottom: 14px;">
+  <tr>
+    <td><span class="eyebrow">Today's Headliner</span></td>
+    <td style="text-align: right;"><span style="font-size: 11px; color: #6b7280; letter-spacing: 0.04em;">6 MIN READ</span></td>
+  </tr>
+</table>
+
+<h1 class="headline">{{ headliner.paper.title }}</h1>
+<div class="hook">{{ selection.headliner_hook }}</div>
+<div class="authors">
+  {{ headliner.authors_short }} ·
+  <a href="{{ headliner.paper.abs_url }}">arXiv:{{ headliner.paper.arxiv_id }}</a>
+</div>
+
+<div class="takeaway">
+  <div class="eyebrow">The one concrete thing</div>
+  <div class="takeaway-body">{{ headliner.explainer.one_concrete_thing }}</div>
+</div>
+
+<h3 class="section">Background</h3>
+{% for para in headliner.explainer.background.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+
+<h3 class="section">What they did</h3>
+{% for para in headliner.explainer.what_they_did.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+
+{% if headliner.figures|length > 1 %}
+<figure>
+  <img src="cid:{{ headliner.figures[1].cid }}" alt="Figure 2">
+  {% if headliner.figures[1].caption %}
+  <figcaption>{{ headliner.figures[1].caption }}</figcaption>
+  {% endif %}
+</figure>
+{% endif %}
+
+<h3 class="section">What they found</h3>
+{% for para in headliner.explainer.what_they_found.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+
+<h3 class="section">Why it matters</h3>
+{% for para in headliner.explainer.why_it_matters.split("\n\n") %}<p>{{ para }}</p>{% endfor %}
+
+{% if headliner.explainer.glossary %}
+<div class="glossary">
+  <div class="eyebrow" style="margin-bottom: 12px;">Glossary</div>
+  <dl>
+  {% for entry in headliner.explainer.glossary %}
+    <dt>{{ entry.term }}</dt><dd>{{ entry.definition }}</dd>
+  {% endfor %}
+  </dl>
+</div>
+{% endif %}
+
+{% if briefs %}
+<div class="also-head">
+  <div class="eyebrow">Also Today</div>
+  <div class="also-title">{{ briefs|length }} more from astro-ph.EP</div>
+</div>
+
+{% for b in briefs %}
+<div class="brief">
+  <table class="brief-table" cellpadding="0" cellspacing="0">
+    <tr>
+      <td class="brief-thumb">
+        {% if b.figure %}<img src="cid:{{ b.figure.cid }}" alt="">
+        {% else %}<span class="empty">No figure</span>{% endif %}
+      </td>
+      <td class="brief-body">
+        <h3>{{ b.paper.title }}</h3>
+        <div class="meta">
+          {{ b.authors_short }} ·
+          <a href="{{ b.paper.abs_url }}">arXiv:{{ b.paper.arxiv_id }}</a>
+        </div>
+        <p>{{ b.paragraph }}</p>
+      </td>
+    </tr>
+  </table>
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="footer">
+  Generated {{ generated_at }} · Selected and explained by Claude · {{ paper_count }} new papers considered today.
+</div>
+
+</body>
+</html>
